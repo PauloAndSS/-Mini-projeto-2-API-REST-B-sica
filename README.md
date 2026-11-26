@@ -3,11 +3,13 @@
 API para controlar livros, leitores e empréstimos da biblioteca, feita com **Java 21** e **Spring Boot 4.1**.
 Os dados ficam **em memória**: ao reiniciar a aplicação, tudo volta para a carga inicial.
 
-## Integrantes
+## Integrante
+
+Trabalho individual.
 
 | Nome | Matrícula |
 |---|---|
-| _preencher_ | _preencher_ |
+| Paulo André Soares da Silva | 20241tsi0098 |
 
 ## Como executar
 
