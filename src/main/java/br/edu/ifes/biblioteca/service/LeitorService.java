@@ -6,6 +6,7 @@ import br.edu.ifes.biblioteca.exception.RecursoNaoEncontradoException;
 import br.edu.ifes.biblioteca.exception.RegraNegocioException;
 import br.edu.ifes.biblioteca.model.Leitor;
 import br.edu.ifes.biblioteca.model.TipoLeitor;
+import br.edu.ifes.biblioteca.repository.EmprestimoRepository;
 import br.edu.ifes.biblioteca.repository.LeitorRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class LeitorService {
 
     private final LeitorRepository leitorRepository;
+    private final EmprestimoRepository emprestimoRepository;
 
     public LeitorResponse cadastrar(LeitorRequest request) {
         if (leitorRepository.existsByEmail(request.email())) {
@@ -49,6 +51,9 @@ public class LeitorService {
 
     public void remover(Long id) {
         buscarLeitor(id);
+        if (emprestimoRepository.existsByLeitorIdAndDataDevolucaoIsNull(id)) {
+            throw new RegraNegocioException("O leitor possui empréstimo ativo e não pode ser removido");
+        }
         leitorRepository.deleteById(id);
     }
 

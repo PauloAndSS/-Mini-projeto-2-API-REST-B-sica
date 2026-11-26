@@ -5,6 +5,7 @@ import br.edu.ifes.biblioteca.dto.LivroResponse;
 import br.edu.ifes.biblioteca.exception.RecursoNaoEncontradoException;
 import br.edu.ifes.biblioteca.exception.RegraNegocioException;
 import br.edu.ifes.biblioteca.model.Livro;
+import br.edu.ifes.biblioteca.repository.EmprestimoRepository;
 import br.edu.ifes.biblioteca.repository.LivroRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 public class LivroService {
 
     private final LivroRepository livroRepository;
+    private final EmprestimoRepository emprestimoRepository;
 
     public LivroResponse cadastrar(LivroRequest request) {
         if (livroRepository.existsByIsbn(request.isbn())) {
@@ -52,6 +54,9 @@ public class LivroService {
 
     public void remover(Long id) {
         buscarLivro(id);
+        if (emprestimoRepository.existsByLivroIdAndDataDevolucaoIsNull(id)) {
+            throw new RegraNegocioException("O livro possui empréstimo ativo e não pode ser removido");
+        }
         livroRepository.deleteById(id);
     }
 
@@ -61,7 +66,9 @@ public class LivroService {
     }
 
     private LivroResponse toResponse(Livro livro) {
+        long emprestados = emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livro.getId());
+        int disponivel = livro.getQuantidadeTotal() - (int) emprestados;
         return new LivroResponse(livro.getId(), livro.getTitulo(), livro.getAutor(), livro.getIsbn(),
-                livro.getAnoPublicacao(), livro.getQuantidadeTotal(), livro.getQuantidadeTotal());
+                livro.getAnoPublicacao(), livro.getQuantidadeTotal(), disponivel);
     }
 }
